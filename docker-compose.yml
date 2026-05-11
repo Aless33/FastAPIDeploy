@@ -1,0 +1,33 @@
+services:
+  fastapi-api:
+    build: .
+    container_name: fastapi-api
+    restart: unless-stopped
+    ports:
+      - "8001:80"
+    environment:
+      - DATABASE_URL=postgresql://admin:password@fastapi-db:5432/api_db
+    networks:
+      - proxy_network
+    depends_on:
+      - fastapi-db
+
+  fastapi-db:
+    image: postgres:15-alpine
+    container_name: fastapi-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=api_db
+    volumes:
+      - fastapi_pgdata:/var/lib/postgresql/data
+    networks:
+      - proxy_network
+
+networks:
+  proxy_network:
+    external: true
+
+volumes:
+  fastapi_pgdata:
